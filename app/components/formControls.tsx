@@ -4,7 +4,7 @@ import type {
   TextareaHTMLAttributes,
 } from "react";
 
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
 };
 
@@ -17,7 +17,7 @@ export function TextField({ label, id, ...props }: TextFieldProps) {
   );
 }
 
-type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
+export type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
 };
 
@@ -30,13 +30,13 @@ export function TextArea({ label, id, ...props }: TextAreaProps) {
   );
 }
 
-type SubmitButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+export type SubmitButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
 export function SubmitButton(props: SubmitButtonProps) {
   return <button type="submit" {...props} />;
 }
 
-type FormErrorProps = {
+export type FormErrorProps = {
   children: React.ReactNode;
   className?: string;
 };
