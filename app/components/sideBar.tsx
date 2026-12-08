@@ -22,18 +22,12 @@ export const SideBar = ({
         { name: "Home", to: "/" },
         { name: "Timeline", to: "/timeline" },
         { name: "Notification", to: "#" },
-        { name: "Search", to: "#" },
-        { name: "Bookmark", to: "#" },
-        { name: "List", to: "#" },
         { name: "Profile", to: `/accounts/${loggedInAccountDatum.name}` },
-        { name: "Settings", to: "#" },
         { name: "About", to: "#" },
       ]
     : [
         { name: "Home", to: "/" },
         { name: "Timeline", to: "/timeline" },
-        { name: "Search", to: "#" },
-        { name: "Settings", to: "#" },
         { name: "About", to: "#" },
       ];
 
