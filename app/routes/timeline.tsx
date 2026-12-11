@@ -5,6 +5,7 @@ import { EmptyState } from "~/components/emptyState";
 import { LoadMoreNoteButton } from "~/components/loadMoreNote";
 import { Note } from "~/components/note";
 import { PostForm } from "~/components/postForm";
+import { apiErrorMessage } from "~/lib/api/errorMessage";
 import { loggedInAccount } from "~/lib/api/loggedInAccount";
 import { accountCookie } from "~/lib/api/login";
 import { fetchOriginalNotes } from "~/lib/api/note";
@@ -55,23 +56,27 @@ export const loader = async ({
     beforeID,
     afterID
   );
-  if ("error" in res) {
-    return res;
+  if (!res.ok) {
+    return { error: apiErrorMessage(res.err) };
   }
-  if (afterID && res.notes.length === 0) {
+  if (afterID && res.data.notes.length === 0) {
     throw redirect(`/timeline?timeline=${timeline}`);
   }
 
   const loggedInAccountDatum = await loggedInAccount(request, basePath);
-  if (!loggedInAccountDatum.isSuccess) {
+  if (!loggedInAccountDatum.ok) {
     throw redirect("/login");
   }
 
-  const originalNotes = await fetchOriginalNotes(res.notes, cookie, basePath);
+  const originalNotes = await fetchOriginalNotes(
+    res.data.notes,
+    cookie,
+    basePath
+  );
 
   return {
-    notes: res.notes,
-    loggedInAccountID: loggedInAccountDatum.response.id,
+    notes: res.data.notes,
+    loggedInAccountID: loggedInAccountDatum.data.id,
     originalNotes,
     timeline,
   };

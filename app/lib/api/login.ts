@@ -2,6 +2,7 @@ import { postV0Login } from "@pulsate-dev/exp-api-types";
 import { createCookie } from "react-router";
 
 import { logger } from "../logger";
+import type { ApiResult } from "./apiResult";
 import { apiOptions } from "./client";
 
 export type LoginArgs = {
@@ -14,12 +15,7 @@ export type ERROR_MESSAGES = "INVALID_CREDENTIALS" | "CONNECTION_FAILED";
 export const login = async (
   { email, passphrase }: LoginArgs,
   basePath: string
-): Promise<
-  | { error: ERROR_MESSAGES }
-  | {
-      authorization_token: string;
-    }
-> => {
+): Promise<ApiResult<{ authorization_token: string }, ERROR_MESSAGES>> => {
   try {
     const {
       data: res,
@@ -31,10 +27,10 @@ export const login = async (
     });
     if (error || !res) {
       if (response?.status === 400) {
-        return { error: "INVALID_CREDENTIALS" };
+        return { ok: false, err: "INVALID_CREDENTIALS" };
       }
       logger.error("Unexpected Error:", error);
-      return { error: "CONNECTION_FAILED" };
+      return { ok: false, err: "CONNECTION_FAILED" };
     }
 
     if (!("authorization_token" in res)) {
@@ -42,12 +38,12 @@ export const login = async (
         "Unexpected response: response does not contains authorization_token.",
         res
       );
-      return { error: "CONNECTION_FAILED" };
+      return { ok: false, err: "CONNECTION_FAILED" };
     }
-    return { authorization_token: res.authorization_token };
+    return { ok: true, data: { authorization_token: res.authorization_token } };
   } catch (e) {
     logger.error("Unexpected Error:", e);
-    return { error: "CONNECTION_FAILED" };
+    return { ok: false, err: "CONNECTION_FAILED" };
   }
 };
 

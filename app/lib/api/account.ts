@@ -11,7 +11,8 @@ import {
 import type { TimelineResponse } from "~/lib/api/timeline";
 
 import { logger } from "../logger";
-import { apiOptions, parseApiErrorMessage } from "./client";
+import type { ApiResult } from "./apiResult";
+import { apiOptions } from "./client";
 
 export interface AccountResponse {
   id: string;
@@ -29,7 +30,12 @@ export const account = async (
   identifier: string,
   token: string | undefined,
   basePath: string
-): Promise<AccountResponse | { error: string }> => {
+): Promise<
+  ApiResult<
+    AccountResponse,
+    "ACCOUNT_NOT_FOUND" | "INTERNAL_SERVER_ERROR" | "UNKNOWN_ERROR"
+  >
+> => {
   try {
     const {
       data: response,
@@ -46,27 +52,30 @@ export const account = async (
     if (error || !response) {
       switch (rawResponse?.status) {
         case 500:
-          return { error: "internal server error" };
+          return { ok: false, err: "INTERNAL_SERVER_ERROR" };
         case 404:
-          return { error: "account not found" };
+          return { ok: false, err: "ACCOUNT_NOT_FOUND" };
         default:
-          return { error: "unknown error" };
+          return { ok: false, err: "UNKNOWN_ERROR" };
       }
     }
 
     return {
-      id: response.id,
-      name: response.name,
-      nickname: response.nickname,
-      bio: response.bio,
-      avatar: response.avatar,
-      header: response.header,
-      followed_count: response.followed_count,
-      following_count: response.following_count,
-      note_count: response.note_count,
-    } satisfies AccountResponse;
+      ok: true,
+      data: {
+        id: response.id,
+        name: response.name,
+        nickname: response.nickname,
+        bio: response.bio,
+        avatar: response.avatar,
+        header: response.header,
+        followed_count: response.followed_count,
+        following_count: response.following_count,
+        note_count: response.note_count,
+      } satisfies AccountResponse,
+    };
   } catch {
-    return { error: "unknown error" };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 };
 
@@ -76,9 +85,15 @@ export const accountTimeline = async (
   basePath: string,
   beforeID?: string,
   afterID?: string
-): Promise<TimelineResponse[] | { error: string }> => {
+): Promise<
+  ApiResult<TimelineResponse[], "INTERNAL_SERVER_ERROR" | "UNKNOWN_ERROR">
+> => {
   try {
-    const { data: response, error } = await getV0TimelineAccountsId({
+    const {
+      data: response,
+      error,
+      response: rawResponse,
+    } = await getV0TimelineAccountsId({
       ...apiOptions(
         basePath,
         token,
@@ -92,7 +107,13 @@ export const accountTimeline = async (
           : undefined,
     });
     if (error || !response) {
-      return { error: parseApiErrorMessage(error) };
+      return {
+        ok: false,
+        err:
+          rawResponse?.status === 500
+            ? "INTERNAL_SERVER_ERROR"
+            : "UNKNOWN_ERROR",
+      };
     }
 
     const timelineNotes = response.map(
@@ -103,11 +124,14 @@ export const accountTimeline = async (
           visibility: note.visibility as TimelineResponse["visibility"],
         }) satisfies TimelineResponse
     );
-    return afterID
-      ? timelineNotes.filter((note) => note.id !== afterID).reverse()
-      : timelineNotes;
+    return {
+      ok: true,
+      data: afterID
+        ? timelineNotes.filter((note) => note.id !== afterID).reverse()
+        : timelineNotes,
+    };
   } catch {
-    return { error: "unknown error" };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 };
 
@@ -117,7 +141,15 @@ export const updateAccount = async (
   bio: string,
   nickname: string,
   token: string
-): Promise<UpdateAccountResponse | { error: string }> => {
+): Promise<
+  ApiResult<
+    UpdateAccountResponse,
+    | "INVALID_REQUEST"
+    | "ACCOUNT_NOT_FOUND"
+    | "INTERNAL_SERVER_ERROR"
+    | "UNKNOWN_ERROR"
+  >
+> => {
   try {
     const body: UpdateAccountRequest = {
       bio,
@@ -136,19 +168,19 @@ export const updateAccount = async (
     if (error || !data) {
       switch (response?.status) {
         case 400:
-          return { error: "invalid request" };
+          return { ok: false, err: "INVALID_REQUEST" };
         case 404:
-          return { error: "account not found" };
+          return { ok: false, err: "ACCOUNT_NOT_FOUND" };
         case 500:
-          return { error: "internal server error" };
+          return { ok: false, err: "INTERNAL_SERVER_ERROR" };
         default:
-          return { error: "unknown error" };
+          return { ok: false, err: "UNKNOWN_ERROR" };
       }
     }
 
-    return data;
+    return { ok: true, data };
   } catch (e) {
     logger.error("Unexpected Error:", e);
-    return { error: "unknown error" };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 };

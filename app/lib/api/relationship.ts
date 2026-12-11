@@ -1,6 +1,7 @@
 import { getV0AccountsIdRelationships } from "@pulsate-dev/exp-api-types";
 
 import { logger } from "../logger";
+import type { ApiResult } from "./apiResult";
 import { apiOptions } from "./client";
 
 export interface AccountRelationshipResponse {
@@ -14,10 +15,7 @@ export async function accountRelationship(
   basePath: string,
   token: string,
   accountID: string
-): Promise<
-  | { isSuccess: true; response: AccountRelationshipResponse }
-  | { isSuccess: false }
-> {
+): Promise<ApiResult<AccountRelationshipResponse, "UNKNOWN_ERROR">> {
   try {
     const { data: relationship, error } = await getV0AccountsIdRelationships({
       ...apiOptions(
@@ -28,12 +26,12 @@ export async function accountRelationship(
       path: { id: accountID },
     });
     if (error || !relationship) {
-      return { isSuccess: false };
+      return { ok: false, err: "UNKNOWN_ERROR" };
     }
 
     return {
-      isSuccess: true,
-      response: {
+      ok: true,
+      data: {
         id: relationship.id,
         isFollowed: relationship.is_followed,
         isFollowing: relationship.is_following,
@@ -42,6 +40,6 @@ export async function accountRelationship(
     };
   } catch (e) {
     logger.error("Unexpected Error:", e);
-    return { isSuccess: false };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 }

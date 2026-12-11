@@ -12,10 +12,10 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
   }
 
   const auth = await getToken(request);
-  if (!auth.isLoggedIn) {
+  if (!auth.ok) {
     throw redirect("/login");
   }
-  const token = auth.token;
+  const token = auth.data;
 
   try {
     const formData = await request.formData();

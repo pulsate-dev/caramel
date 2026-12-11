@@ -3,7 +3,8 @@ import { getV0NotesId } from "@pulsate-dev/exp-api-types";
 import type { TimelineResponse } from "~/lib/api/timeline";
 
 import { logger } from "../logger";
-import { apiOptions, parseApiErrorMessage } from "./client";
+import type { ApiResult } from "./apiResult";
+import { apiOptions } from "./client";
 
 export const fetchOriginalNotes = async (
   notes: TimelineResponse[],
@@ -16,32 +17,49 @@ export const fetchOriginalNotes = async (
       fetchNote(token, basePath, note.original_note_id!)
     )
   );
-  return results.filter(
-    (result): result is TimelineResponse => !("error" in result)
-  );
+  return results.flatMap((result) => (result.ok ? [result.data] : []));
 };
 
 export const fetchNote = async (
   token: string,
   basePath: string,
   noteID: string
-): Promise<TimelineResponse | { error: string }> => {
+): Promise<
+  ApiResult<
+    TimelineResponse,
+    "NOTE_NOT_FOUND" | "INTERNAL_SERVER_ERROR" | "UNKNOWN_ERROR"
+  >
+> => {
   try {
-    const { data: note, error } = await getV0NotesId({
+    const {
+      data: note,
+      error,
+      response,
+    } = await getV0NotesId({
       ...apiOptions(basePath, token, `/v0/notes/${encodeURIComponent(noteID)}`),
       path: { id: noteID },
     });
     if (error || !note) {
       logger.error("Fetch notes error:", error);
-      return { error: parseApiErrorMessage(error) };
+      switch (response?.status) {
+        case 404:
+          return { ok: false, err: "NOTE_NOT_FOUND" };
+        case 500:
+          return { ok: false, err: "INTERNAL_SERVER_ERROR" };
+        default:
+          return { ok: false, err: "UNKNOWN_ERROR" };
+      }
     }
     return {
-      ...note,
-      created_at: new Date(note.created_at),
-      visibility: note.visibility as TimelineResponse["visibility"],
+      ok: true,
+      data: {
+        ...note,
+        created_at: new Date(note.created_at),
+        visibility: note.visibility as TimelineResponse["visibility"],
+      },
     };
   } catch (e) {
     logger.error("Unexpected Error:", e);
-    return { error: "unknown error" };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 };

@@ -1,3 +1,4 @@
+import type { ApiResult } from "./apiResult";
 import { accountCookie } from "./login";
 
 /**
@@ -5,11 +6,11 @@ import { accountCookie } from "./login";
  */
 export async function getToken(
   request: Request<unknown, CfProperties<unknown>>
-): Promise<{ isLoggedIn: true; token: string } | { isLoggedIn: false }> {
+): Promise<ApiResult<string, "NOT_LOGGED_IN">> {
   const token = await accountCookie.parse(request.headers.get("Cookie"));
   if (!token) {
-    return { isLoggedIn: false };
+    return { ok: false, err: "NOT_LOGGED_IN" };
   }
 
-  return { isLoggedIn: true, token };
+  return { ok: true, data: token };
 }

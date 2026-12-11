@@ -12,10 +12,10 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
   }
 
   const isLoggedIn = await getToken(request);
-  if (!isLoggedIn.isLoggedIn) {
+  if (!isLoggedIn.ok) {
     throw redirect("/login");
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   if (request.method !== "POST") {
     return { error: "method not allowed" };
@@ -33,7 +33,7 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
     contents_warning_comment: "",
   });
 
-  if (!result.isSuccess) {
+  if (!result.ok) {
     return { error: "Failed to renote" };
   }
 

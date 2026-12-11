@@ -12,21 +12,15 @@ import {
   TextField,
 } from "~/components/formControls";
 import { account, updateAccount } from "~/lib/api/account";
+import { apiErrorMessage } from "~/lib/api/errorMessage";
 import { getToken } from "~/lib/api/getToken";
 import { loggedInAccount } from "~/lib/api/loggedInAccount";
 import { cloudflareContext } from "~/lib/cloudflareContext";
 
 import styles from "~/styles/accountEdit.module.css";
 
-const ERROR_MESSAGES = {
-  invalidRequest: "Invalid request. Please try again.",
-  accountNotFound: "Account not found.",
-  internalServerError: "Internal server error. Please try again later.",
-  unknownError: "Unknown error occurred.",
-} as const;
-
 type ActionData = {
-  error: (typeof ERROR_MESSAGES)[keyof typeof ERROR_MESSAGES];
+  error: string;
 };
 
 type LoaderData =
@@ -56,34 +50,34 @@ export const loader = async ({
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;
 
   const tokenData = await getToken(request);
-  if (!tokenData.isLoggedIn) {
+  if (!tokenData.ok) {
     throw redirect("/login");
   }
-  const token = tokenData.token;
+  const token = tokenData.data;
 
-  if (!params.id) return { error: ERROR_MESSAGES.accountNotFound };
+  if (!params.id) return { error: apiErrorMessage("ACCOUNT_NOT_FOUND") };
 
   const accountRes = await account(params.id, token, basePath);
-  if ("error" in accountRes) {
-    return { error: accountRes.error };
+  if (!accountRes.ok) {
+    return { error: apiErrorMessage(accountRes.err) };
   }
 
   const loggedInAccountData = await loggedInAccount(request, basePath);
-  if (!loggedInAccountData.isSuccess) {
+  if (!loggedInAccountData.ok) {
     throw redirect("/login");
   }
 
-  if (loggedInAccountData.response.id !== accountRes.id) {
+  if (loggedInAccountData.data.id !== accountRes.data.id) {
     throw redirect("/login");
   }
 
   return {
     error: undefined,
     account: {
-      id: accountRes.id,
-      name: accountRes.name,
-      nickname: accountRes.nickname,
-      bio: accountRes.bio,
+      id: accountRes.data.id,
+      name: accountRes.data.name,
+      nickname: accountRes.data.nickname,
+      bio: accountRes.data.bio,
     },
   };
 };
@@ -96,26 +90,26 @@ export const action = async ({
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;
 
   const tokenData = await getToken(request);
-  if (!tokenData.isLoggedIn) {
+  if (!tokenData.ok) {
     throw redirect("/login");
   }
-  const token = tokenData.token;
+  const token = tokenData.data;
 
   if (!params.id) {
-    return { error: ERROR_MESSAGES.accountNotFound } satisfies ActionData;
+    return { error: apiErrorMessage("ACCOUNT_NOT_FOUND") } satisfies ActionData;
   }
 
   const loggedInAccountData = await loggedInAccount(request, basePath);
-  if (!loggedInAccountData.isSuccess) {
+  if (!loggedInAccountData.ok) {
     throw redirect("/login");
   }
 
   const accountRes = await account(params.id, token, basePath);
-  if ("error" in accountRes) {
-    return { error: ERROR_MESSAGES.accountNotFound } satisfies ActionData;
+  if (!accountRes.ok) {
+    return { error: apiErrorMessage("ACCOUNT_NOT_FOUND") } satisfies ActionData;
   }
 
-  if (loggedInAccountData.response.id !== accountRes.id) {
+  if (loggedInAccountData.data.id !== accountRes.data.id) {
     throw redirect("/login");
   }
 
@@ -125,24 +119,17 @@ export const action = async ({
 
   const res = await updateAccount(
     basePath,
-    accountRes.name,
+    accountRes.data.name,
     bio,
     nickname,
     token
   );
 
-  if ("error" in res) {
-    const errorKeyMap: Record<string, keyof typeof ERROR_MESSAGES> = {
-      "invalid request": "invalidRequest",
-      "account not found": "accountNotFound",
-      "internal server error": "internalServerError",
-      "unknown error": "unknownError",
-    };
-    const errorKey = errorKeyMap[res.error] ?? "unknownError";
-    return { error: ERROR_MESSAGES[errorKey] } satisfies ActionData;
+  if (!res.ok) {
+    return { error: apiErrorMessage(res.err) } satisfies ActionData;
   }
 
-  return redirect(`/accounts/${accountRes.name}`);
+  return redirect(`/accounts/${accountRes.data.name}`);
 };
 
 export default function AccountEdit() {

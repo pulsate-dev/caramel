@@ -1,5 +1,6 @@
 import { parseToken } from "../parseToken";
 import { account } from "./account";
+import type { ApiResult } from "./apiResult";
 import { getToken } from "./getToken";
 
 export interface LoggedInAccountDatum {
@@ -10,41 +11,39 @@ export interface LoggedInAccountDatum {
   headerURL: string;
 }
 
-export type LoggedInAccountResponse =
-  | {
-      isSuccess: true;
-      response: LoggedInAccountDatum;
-    }
-  | { isSuccess: false };
+export type LoggedInAccountResponse = ApiResult<
+  LoggedInAccountDatum,
+  "NOT_LOGGED_IN" | "INVALID_TOKEN" | "ACCOUNT_FETCH_FAILED"
+>;
 
 export async function loggedInAccount(
   request: Request<unknown, CfProperties<unknown>>,
   basePath: string
 ): Promise<LoggedInAccountResponse> {
   const isLoggedIn = await getToken(request);
-  if (!isLoggedIn.isLoggedIn) {
-    return { isSuccess: false };
+  if (!isLoggedIn.ok) {
+    return { ok: false, err: "NOT_LOGGED_IN" };
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   const parsedToken = parseToken(token);
   if (parsedToken instanceof Error) {
-    return { isSuccess: false };
+    return { ok: false, err: "INVALID_TOKEN" };
   }
 
   const accountDatum = await account(parsedToken.id, token, basePath);
-  if ("error" in accountDatum) {
-    return { isSuccess: false };
+  if (!accountDatum.ok) {
+    return { ok: false, err: "ACCOUNT_FETCH_FAILED" };
   }
 
   return {
-    isSuccess: true,
-    response: {
-      id: accountDatum.id,
-      name: accountDatum.name,
-      nickname: accountDatum.nickname,
-      avatarURL: accountDatum.avatar,
-      headerURL: accountDatum.header,
+    ok: true,
+    data: {
+      id: accountDatum.data.id,
+      name: accountDatum.data.name,
+      nickname: accountDatum.data.nickname,
+      avatarURL: accountDatum.data.avatar,
+      headerURL: accountDatum.data.header,
     },
   };
 }
