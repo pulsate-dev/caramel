@@ -18,8 +18,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Setup Node.js and Corepack
-        uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -41,15 +41,12 @@ jobs:
           ref: "050be8e3b21a08705bd89e2646e1acb1ade3eeb5" # pulsate-dev/pulsate#1981
           path: "backend/"
 
-      - name: Setup Node.js for backend
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: "backend/.tool-versions"
-
       - name: Setup backend
         working-directory: "./backend"
         run: |
-          pnpm install --frozen-lockfile
+          mise trust
+          mise install
+          mise exec -- pnpm install --frozen-lockfile
           touch .env
 
       - name: Run E2E test
@@ -58,6 +55,6 @@ jobs:
         run: |
           set -e
           pnpm playwright install chromium --only-shell
-          cd backend && pnpm start & id=$!
+          (cd backend && mise exec -- pnpm start) & id=$!
           pnpm e2e
           kill "$id"

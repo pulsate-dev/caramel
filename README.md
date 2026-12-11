@@ -20,15 +20,13 @@ Caramel は Pulsate の軽量クライアントで, 最低限の機能のみが�
 ## セットアップ手順:
 
 必要なソフトウェアをインストールしてください:
-- mise(Node.jsとCorepackのインストールに使用)
+- [mise](https://mise.jdx.dev/)(node/pnpmのバージョン管理に使用, 実行/開発に必須)
 - Pulsate(動作に必要)
 
-miseをシェルで有効にしたうえで、以下のコマンドを実行してください。
-Node.jsとCorepackは`mise.toml`、pnpmは`package.json`の`packageManager`に指定されたバージョンを使用します。
-
+miseをインストールしたら、リポジトリのルートで以下を実行してnode/pnpmをインストールしてください。
+バージョンは`package.json`の`devEngines`で管理されています。
 ```bash
 mise install
-pnpm install --frozen-lockfile
 ```
 
 Caramelを動作させるにはpulsate(バックエンド)を起動させておく必要があります。  
