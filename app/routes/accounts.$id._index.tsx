@@ -8,6 +8,7 @@ import type { NoteProps } from "~/components/note";
 import { Note } from "~/components/note";
 import type { AccountResponse } from "~/lib/api/account";
 import { account, accountTimeline } from "~/lib/api/account";
+import { apiErrorMessage } from "~/lib/api/errorMessage";
 import { getToken } from "~/lib/api/getToken";
 import { loggedInAccount } from "~/lib/api/loggedInAccount";
 import { fetchOriginalNotes } from "~/lib/api/note";
@@ -40,16 +41,16 @@ export const loader = async ({
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;
 
   const isLoggedIn = await getToken(request);
-  if (!isLoggedIn.isLoggedIn) {
+  if (!isLoggedIn.ok) {
     throw redirect("/login");
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   if (!params.id) return { error: "invalid id" };
 
   const accountRes = await account(params.id, token, basePath);
-  if ("error" in accountRes) {
-    return { error: accountRes.error };
+  if (!accountRes.ok) {
+    return { error: apiErrorMessage(accountRes.err) };
   }
 
   const query = new URL(request.url).searchParams;
@@ -62,41 +63,45 @@ export const loader = async ({
   }
 
   const timelineRes = await accountTimeline(
-    accountRes.id,
+    accountRes.data.id,
     token,
     basePath,
     beforeID,
     afterID
   );
-  if ("error" in timelineRes) {
-    return { error: timelineRes.error };
+  if (!timelineRes.ok) {
+    return { error: apiErrorMessage(timelineRes.err) };
   }
-  if (afterID && timelineRes.length === 0) {
-    throw redirect(`/accounts/${accountRes.name}`);
+  if (afterID && timelineRes.data.length === 0) {
+    throw redirect(`/accounts/${accountRes.data.name}`);
   }
 
   const loggedInAccountDatum = await loggedInAccount(request, basePath);
-  if (!loggedInAccountDatum.isSuccess) {
+  if (!loggedInAccountDatum.ok) {
     throw redirect("/login");
   }
 
   const relationshipRes = await accountRelationship(
     basePath,
     token,
-    accountRes.id
+    accountRes.data.id
   );
-  if (!relationshipRes.isSuccess) {
+  if (!relationshipRes.ok) {
     return { error: "failed to fetch relationship" };
   }
 
-  const originalNotes = await fetchOriginalNotes(timelineRes, token, basePath);
+  const originalNotes = await fetchOriginalNotes(
+    timelineRes.data,
+    token,
+    basePath
+  );
 
   return {
     error: undefined,
-    account: accountRes,
-    timeline: timelineRes,
-    loggedInAccountID: loggedInAccountDatum.response.id,
-    relationships: relationshipRes.response,
+    account: accountRes.data,
+    timeline: timelineRes.data,
+    loggedInAccountID: loggedInAccountDatum.data.id,
+    relationships: relationshipRes.data,
     originalNotes,
   };
 };

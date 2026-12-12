@@ -2,6 +2,7 @@ import { redirect, useLoaderData, type LoaderFunctionArgs } from "react-router";
 
 import { FollowAccount } from "~/components/followAccount";
 import { account } from "~/lib/api/account";
+import type { ApiResult } from "~/lib/api/apiResult";
 import { getFollowersList, type FollowerResponse } from "~/lib/api/followlist";
 import { getToken } from "~/lib/api/getToken";
 import { cloudflareContext } from "~/lib/cloudflareContext";
@@ -11,33 +12,33 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs): Promise<
-  { isSuccess: false } | { isSuccess: true; response: FollowerResponse[] }
+  ApiResult<FollowerResponse[], "UNKNOWN_ERROR">
 > {
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;
   const isLoggedIn = await getToken(request);
 
-  if (!isLoggedIn.isLoggedIn) {
+  if (!isLoggedIn.ok) {
     throw redirect("/login");
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   const accountRes = await account(params.id!, token, basePath);
-  if ("error" in accountRes) {
-    return { isSuccess: false };
+  if (!accountRes.ok) {
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 
-  return await getFollowersList(basePath, token, accountRes.id);
+  return await getFollowersList(basePath, token, accountRes.data.id);
 }
 
 export default function Followers() {
   const loaderData = useLoaderData<typeof loader>();
-  if (!loaderData.isSuccess) {
+  if (!loaderData.ok) {
     return <>Failed to load Followers</>;
   }
 
   return (
     <>
-      {loaderData.response.map((account) => (
+      {loaderData.data.map((account) => (
         <FollowAccount key={account.id} {...account} />
       ))}
     </>

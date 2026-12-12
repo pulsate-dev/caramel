@@ -2,18 +2,14 @@ import type { ActionFunctionArgs, MetaFunction } from "react-router";
 import { Form, Link, redirect, useActionData } from "react-router";
 
 import { FormError, SubmitButton, TextField } from "~/components/formControls";
+import { apiErrorMessage } from "~/lib/api/errorMessage";
 import { accountCookie, login } from "~/lib/api/login";
 import { cloudflareContext } from "~/lib/cloudflareContext";
 
 import styles from "~/components/login.module.css";
 
-const ERROR_MESSAGES = {
-  invalidCredentials: "Invalid credentials. Please try again.",
-  connectionFailed: "Connection failed. Please try again later.",
-} as const;
-
 type ActionData = {
-  error: (typeof ERROR_MESSAGES)[keyof typeof ERROR_MESSAGES];
+  error: string;
 };
 
 export const meta: MetaFunction = () => {
@@ -34,16 +30,12 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
 
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;
   const res = await login({ email, passphrase }, basePath);
-  if ("error" in res) {
-    const errorMessage =
-      res.error === "INVALID_CREDENTIALS"
-        ? ERROR_MESSAGES.invalidCredentials
-        : ERROR_MESSAGES.connectionFailed;
-    return { error: errorMessage } satisfies ActionData;
+  if (!res.ok) {
+    return { error: apiErrorMessage(res.err) } satisfies ActionData;
   }
 
   const accountTokenCookie = await accountCookie.serialize(
-    res.authorization_token,
+    res.data.authorization_token,
     { httpOnly: true, sameSite: "strict" }
   );
 

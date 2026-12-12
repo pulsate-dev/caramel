@@ -42,9 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className={styles.center}>
           <div className={styles.layout}>
             <SideBar
-              loggedInAccountDatum={
-                loaderData.isSuccess ? loaderData.response : undefined
-              }
+              loggedInAccountDatum={loaderData.ok ? loaderData.data : undefined}
             />
             <div className={styles.root}>
               {children}

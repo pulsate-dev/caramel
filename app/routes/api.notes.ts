@@ -13,10 +13,10 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
   }
 
   const isLoggedIn = await getToken(request);
-  if (!isLoggedIn.isLoggedIn) {
+  if (!isLoggedIn.ok) {
     throw redirect("/login");
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   try {
     const formData = await request.formData();

@@ -4,6 +4,7 @@ import {
 } from "@pulsate-dev/exp-api-types";
 
 import { logger } from "../logger";
+import type { ApiResult } from "./apiResult";
 import { apiOptions } from "./client";
 
 interface FollowResponseBase {
@@ -20,9 +21,7 @@ export async function getFollowingList(
   basePath: string,
   token: string,
   accountID: string
-): Promise<
-  { isSuccess: true; response: FollowingResponse[] } | { isSuccess: false }
-> {
+): Promise<ApiResult<FollowingResponse[], "UNKNOWN_ERROR">> {
   try {
     const { data: accounts, error } = await getV0AccountsIdFollowing({
       ...apiOptions(
@@ -33,12 +32,12 @@ export async function getFollowingList(
       path: { id: accountID },
     });
     if (error || !accounts) {
-      return { isSuccess: false };
+      return { ok: false, err: "UNKNOWN_ERROR" };
     }
 
     return {
-      isSuccess: true,
-      response: accounts.map((account) => ({
+      ok: true,
+      data: accounts.map((account) => ({
         id: account.id,
         name: account.name,
         nickname: account.nickname,
@@ -46,7 +45,7 @@ export async function getFollowingList(
       })),
     };
   } catch {
-    return { isSuccess: false };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 }
 
@@ -54,9 +53,7 @@ export async function getFollowersList(
   basePath: string,
   token: string,
   accountID: string
-): Promise<
-  { isSuccess: true; response: FollowerResponse[] } | { isSuccess: false }
-> {
+): Promise<ApiResult<FollowerResponse[], "UNKNOWN_ERROR">> {
   try {
     const { data: accounts, error } = await getV0AccountsIdFollower({
       ...apiOptions(
@@ -67,12 +64,12 @@ export async function getFollowersList(
       path: { id: accountID },
     });
     if (error || !accounts) {
-      return { isSuccess: false };
+      return { ok: false, err: "UNKNOWN_ERROR" };
     }
 
     return {
-      isSuccess: true,
-      response: accounts.map((account) => ({
+      ok: true,
+      data: accounts.map((account) => ({
         id: account.id,
         name: account.name,
         nickname: account.nickname,
@@ -81,6 +78,6 @@ export async function getFollowersList(
     };
   } catch (e) {
     logger.error("Unexpected Error:", e);
-    return { isSuccess: false };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 }

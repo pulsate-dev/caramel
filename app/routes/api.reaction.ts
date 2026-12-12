@@ -16,10 +16,10 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
   }
 
   const isLoggedIn = await getToken(request);
-  if (!isLoggedIn.isLoggedIn) {
+  if (!isLoggedIn.ok) {
     throw redirect("/login");
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   const formData = await request.formData();
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;

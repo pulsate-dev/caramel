@@ -4,7 +4,8 @@ import {
 } from "@pulsate-dev/exp-api-types";
 
 import { logger } from "../logger";
-import { apiOptions, parseApiErrorMessage } from "./client";
+import type { ApiResult } from "./apiResult";
+import { apiOptions } from "./client";
 
 export interface TimelineResponse {
   id: string;
@@ -37,7 +38,12 @@ export const fetchTimeline = async (
   type: TimelineType,
   beforeID?: string,
   afterID?: string
-): Promise<{ notes: TimelineResponse[] } | { error: string }> => {
+): Promise<
+  ApiResult<
+    { notes: TimelineResponse[] },
+    "INTERNAL_SERVER_ERROR" | "UNKNOWN_ERROR"
+  >
+> => {
   try {
     const options = {
       ...apiOptions(basePath, token),
@@ -47,13 +53,20 @@ export const fetchTimeline = async (
           ? { after_id: afterID }
           : undefined,
     };
-    const { data: notes, error } =
-      type === "home"
-        ? await getV0TimelineHome(options)
-        : await getV0TimelinePublic(options);
+    const {
+      data: notes,
+      error,
+      response,
+    } = type === "home"
+      ? await getV0TimelineHome(options)
+      : await getV0TimelinePublic(options);
     if (error || !notes) {
       logger.error(`Fetch ${type} timeline error:`, error);
-      return { error: parseApiErrorMessage(error) };
+      return {
+        ok: false,
+        err:
+          response?.status === 500 ? "INTERNAL_SERVER_ERROR" : "UNKNOWN_ERROR",
+      };
     }
     const timelineNotes = notes.map(
       (note) =>
@@ -64,12 +77,15 @@ export const fetchTimeline = async (
         }) satisfies TimelineResponse
     );
     return {
-      notes: afterID
-        ? timelineNotes.filter((note) => note.id !== afterID).reverse()
-        : timelineNotes,
+      ok: true,
+      data: {
+        notes: afterID
+          ? timelineNotes.filter((note) => note.id !== afterID).reverse()
+          : timelineNotes,
+      },
     };
   } catch (e) {
     logger.error("Unexpected Error:", e);
-    return { error: "unknown error" };
+    return { ok: false, err: "UNKNOWN_ERROR" };
   }
 };

@@ -11,10 +11,10 @@ export const loader = async ({
   context,
 }: LoaderFunctionArgs): Promise<{ isLoggedIn: boolean }> => {
   const isLoggedIn = await getToken(request);
-  if (!isLoggedIn.isLoggedIn) {
+  if (!isLoggedIn.ok) {
     return { isLoggedIn: false };
   }
-  const token = isLoggedIn.token;
+  const token = isLoggedIn.data;
 
   const parsedToken = parseToken(token);
   if (parsedToken instanceof Error) {
@@ -23,7 +23,7 @@ export const loader = async ({
 
   const basePath = context.get(cloudflareContext).env.API_BASE_URL;
   const accountDatum = await account(parsedToken.id, token, basePath);
-  return { isLoggedIn: !("error" in accountDatum) };
+  return { isLoggedIn: accountDatum.ok };
 };
 
 export function meta() {
