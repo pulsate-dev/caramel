@@ -50,12 +50,8 @@ TURNSTILE_KEY="0xAAAAAA......AAAA"
 ```
 (Cloudflare Turnstileのサイトキーを取得する必要があります)
 
-その他の設定項目は`wrangler.toml`に記述します(以下はデフォルト値):
-```
-[vars]
-API_BASE_URL = "http://localhost:3000"
-INSTANCE_FQDN = "example.com"
-```
+その他の設定項目は`cloudflare.config.ts`に記述します(デフォルト値は`API_BASE_URL`が`http://localhost:3000`、`INSTANCE_FQDN`が`example.com`です)。
+
 `API_BASE_URL`: PulsateのAPIエンドポイントのベースURL.
 `INSTANCE_FQDN`: インスタンスのFQDN. プロダクション環境の場合は変更不可,`http://`や`/`は含めないでください.
 

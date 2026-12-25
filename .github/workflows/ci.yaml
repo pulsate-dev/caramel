@@ -50,8 +50,6 @@ jobs:
           touch .env
 
       - name: Run E2E test
-        env:
-          CLOUDFLARE_ENV: ci
         run: |
           set -e
           pnpm playwright install chromium --only-shell

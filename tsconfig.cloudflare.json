@@ -6,7 +6,8 @@
     "app/**/.server/**/*",
     "app/**/.client/**/*",
     "workers/**/*",
-    "worker-configuration.d.ts"
+    ".cloudflare/types/**/*",
+    "cloudflare.config.ts"
   ],
   "compilerOptions": {
     "composite": true,
@@ -14,7 +15,8 @@
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "types": ["vite-plus/client"],
     "target": "ES2022",
-    "module": "ES2022",
+    "module": "ESNext",
+    "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "rootDirs": [".", "./.react-router/types"],

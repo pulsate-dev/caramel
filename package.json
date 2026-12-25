@@ -25,20 +25,20 @@
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
-    "deploy": "pnpm run build && wrangler deploy",
+    "deploy": "pnpm run build --mode demo && cf deploy --prebuilt --mode demo",
     "typecheck": "pnpm run cf-typegen && react-router typegen && tsc",
     "lint": "vp lint ./app",
     "format": "vp fmt ./app/**",
     "format:check": "vp fmt --check ./app/**",
     "preview": "pnpm run build && vp preview",
-    "cf-typegen": "wrangler types",
-    "cf-typegen:ci": "wrangler types --env ci",
+    "cf-typegen": "cf workers types",
+    "cf-typegen:ci": "cf workers types --mode ci",
     "css-types-gen": "hcm 'app/**/*.module.css'",
     "e2e": "playwright test",
     "prepare": "vp config"
   },
   "dependencies": {
-    "@cloudflare/vite-plugin": "^1.13.3",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@marsidev/react-turnstile": "^1.3.1",
     "@pulsate-dev/exp-api-types": "^0.1.2",
     "@react-router/cloudflare": "^8.0.0",
@@ -54,11 +54,11 @@
     "@react-router/dev": "^8.0.0",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
+    "cf": "^1.4.0",
     "happy-css-modules": "^5.0.0",
     "postcss": "^8.5.6",
     "typescript": "^7.0.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "wrangler": "^4.68.0"
+    "vite-plus": "catalog:"
   }
 }
