@@ -23,37 +23,37 @@ Caramel は Pulsate の軽量クライアントで, 最低限の機能のみが�
 - [mise](https://mise.jdx.dev/)(node/pnpmのバージョン管理に使用, 実行/開発に必須)
 - Pulsate(動作に必要)
 
-miseをインストールしたら、リポジトリのルートで以下を実行してnode/pnpmをインストールしてください。
-バージョンは`package.json`の`devEngines`で管理されています。
+miseをインストールしたら, リポジトリのルートで以下を実行してnode/pnpmをインストールしてください.
+バージョンは`package.json`の`devEngines`で管理されています.
 ```bash
 mise install
 ```
 
-Caramelを動作させるにはpulsate(バックエンド)を起動させておく必要があります。  
-Pulsateの起動手順は[pulsate-dev/pulsate](https://github.com/pulsate-dev/pulsate)をご覧ください。  
-Pulsateが起動した後に以下のコマンドを実行してフロントエンドサーバー(開発用ビルド)を起動できます。
+Caramelを動作させるにはpulsate(バックエンド)を起動させておく必要があります.  
+Pulsateの起動手順は[pulsate-dev/pulsate](https://github.com/pulsate-dev/pulsate)をご覧ください.  
+Pulsateが起動した後に以下のコマンドを実行してフロントエンドサーバー(開発用ビルド)を起動できます.
 ```bash
 pnpm dev
 ```
-Caramelは [http://localhost:5173](http://localhost:5173)で起動します(5173ポートが使用不可の場合は自動的にポート番号が変更された状態で起動します。その場合はコンソール出力を確認してください)。
+Caramelは [http://localhost:5173](http://localhost:5173)で起動します(5173ポートが使用不可の場合は自動的にポート番号が変更された状態で起動します. その場合はコンソール出力を確認してください).
 
 本番環境用ビルドを起動する場合は
 ```
 pnpm preview
 ```
-を実行してください。
-Caramelは [http://localhost:8788](http://localhost:8788)で起動します(ポートが使用不可の場合は自動的にポート番号が変更された状態で起動します)。
+を実行してください.
+Caramelは [http://localhost:8788](http://localhost:8788)で起動します(ポートが使用不可の場合は自動的にポート番号が変更された状態で起動します).
 
-アカウント登録を行う必要がある場合、`.dev.vars`ファイルを作成し、以下のように設定してください。
+アカウント登録を行う必要がある場合, `.dev.vars`ファイルを作成し, 以下のように設定してください.
 ```
 TURNSTILE_KEY="0xAAAAAA......AAAA"
 ```
 (Cloudflare Turnstileのサイトキーを取得する必要があります)
 
-その他の設定項目は`cloudflare.config.ts`に記述します(デフォルト値は`API_BASE_URL`が`http://localhost:3000`、`INSTANCE_FQDN`が`example.com`です)。
+その他の設定項目は`cloudflare.config.ts`に記述します(デフォルト値は`API_BASE_URL`が`http://localhost:3000`, `INSTANCE_FQDN`が`example.com`です).
 
 `API_BASE_URL`: PulsateのAPIエンドポイントのベースURL.
-`INSTANCE_FQDN`: インスタンスのFQDN. プロダクション環境の場合は変更不可,`http://`や`/`は含めないでください.
+`INSTANCE_FQDN`: インスタンスのFQDN. プロダクション環境の場合は変更不可, `http://`や`/`は含めないでください.
 
 ## License
 
