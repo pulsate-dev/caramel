@@ -19,7 +19,7 @@ export default defineConfig({
       "build/**",
       "node_modules/**",
       ".react-router/**",
-      "worker-configuration.d.ts",
+      ".cloudflare/**",
       "backend/**",
     ],
     rules: {
