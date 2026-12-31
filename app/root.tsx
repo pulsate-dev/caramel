@@ -1,10 +1,13 @@
 import {
+  isRouteErrorResponse,
+  Link,
   Links,
   type LoaderFunctionArgs,
   Meta,
   Outlet,
   Scripts,
-  useLoaderData,
+  useRouteError,
+  useRouteLoaderData,
 } from "react-router";
 
 import { SideBar } from "~/components/sideBar";
@@ -26,7 +29,8 @@ export async function loader({
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const loaderData = useLoaderData<typeof loader>();
+  const loaderData = useRouteLoaderData<typeof loader>("root");
+  const loggedInAccountDatum = loaderData?.ok ? loaderData.data : undefined;
 
   return (
     <html lang="en">
@@ -41,9 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <div className={styles.center}>
           <div className={styles.layout}>
-            <SideBar
-              loggedInAccountDatum={loaderData.ok ? loaderData.data : undefined}
-            />
+            <SideBar loggedInAccountDatum={loggedInAccountDatum} />
             <div className={styles.root}>
               {children}
               <Scripts />
@@ -53,6 +55,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </body>
     </html>
   );
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return (
+      <main>
+        <h1>Page not found</h1>
+        <Link to="/">Back to home</Link>
+      </main>
+    );
+  }
+
+  return <h1>Something went wrong</h1>;
 }
 
 export default function App() {
